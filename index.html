@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apliva · Peça seu aplicativo</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<meta name="description" content="Página da Apliva para o cliente pedir um aplicativo para a sua empresa e acompanhar o andamento do pedido. O cliente preenche um formulário com empresa, contato, tipo de app, funções e prazo, e envia pelo WhatsApp. Pelo link de acompanhamento ele vê as etapas e atualizações do pedido.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F3F6F8;--card:#fff;--ink:#0E2633;--mut:#56636D;--line:#dbe3e8;--pet:#123C52;--tint:#e3edf2;--coral:#FF7A59;--ok:#17754F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.12;margin:0;color:var(--pet)}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(24px,3.6vw,30px)}h3{font-size:20px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;color:var(--mut)}
+.brand span{border-left:1px solid var(--line);padding-left:12px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--tint);color:var(--pet)}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--pet);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{background:#0E2633}
+button.ghost,.btn.ghost{background:#fff;color:var(--pet);border:1.5px solid var(--line)}
+button.ghost:hover{background:var(--tint)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #5b8aa3;outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1.5px solid #cbd6dd;border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+textarea{min-height:96px;resize:vertical}
+.hint{color:var(--mut);font-size:14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;min-height:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #cbd6dd;background:#fff;font-size:15px}
+.chip input:checked+span{background:var(--pet);border-color:var(--pet);color:#fff}
+.chip input:focus-visible+span{outline:3px solid #5b8aa3;outline-offset:2px}
+main{padding-block:32px 64px}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:20;font-weight:600}
+.notice{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pet);padding:12px 16px;border-radius:8px;font-size:15px}
+pre.copy{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);padding:14px;border-radius:10px;font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--tint);color:var(--pet);white-space:nowrap}
+.tag.novo{background:var(--pet);color:#fff}.tag.entregue{background:#e2f1ea;color:var(--ok)}.tag.perdido{background:#eceff1;color:var(--mut)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding-bottom:18px;position:relative}
+.tl li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .mk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}
+.tl li.done .mk{background:var(--pet);border-color:var(--pet)}
+.tl li.now .mk{border-color:var(--pet);background:#fff;box-shadow:inset 0 0 0 6px var(--pet)}
+.tl b{display:block}
+.tl .hint{display:block}
+
+.hero{padding-block:36px 8px}
+.hero p{font-size:18px;max-width:60ch;margin:12px 0 0;color:var(--mut)}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;flex:1 1 170px;color:var(--mut);font-size:15px}
+.steps b{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:17px;color:var(--pet)}
+form .card+.card{margin-top:16px}
+form h3{margin-bottom:14px}
+.track{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;margin-top:22px}
+.bar{height:10px;background:var(--tint);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--pet);border-radius:99px}
+.upd{list-style:none;padding:0;margin:0}
+.upd li{border-top:1px solid var(--line);padding:12px 0}
+.upd li:first-child{border-top:0;padding-top:0}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 104" height="32" width="91" aria-hidden="true" focusable="false"><g transform="translate(-37.06 -22.12) scale(1.2353)"><path d="M30 94 C30 64 40 40 60 26 C62 54 52 78 30 94 Z" fill="#123C52"/><path d="M90 94 C90 64 80 40 60 26 C58 54 68 78 90 94 Z" fill="#FF7A59"/></g><g transform="translate(98.12 84.00) scale(0.04178 -0.04178)" fill="#0E2633"><path transform="translate(0 0)" d="M559 93V102L548 92V736Q548 808 518.0 846.0Q488 884 432 884Q370 884 339.0 853.0Q308 822 308 782V701Q308 651 273.0 617.0Q238 583 182 583Q143 583 117.5 606.5Q92 630 92 678Q92 731 134.0 781.5Q176 832 258.5 865.0Q341 898 461 898Q625 898 706.5 829.5Q788 761 788 635V116Q788 81 800.0 65.5Q812 50 830 50Q848 50 862.0 61.0Q876 72 880 98Q880 101 881.5 102.5Q883 104 885 104Q887 104 888.5 102.5Q890 101 890 98Q890 79 872.5 52.0Q855 25 816.0 3.5Q777 -18 712 -18Q632 -18 595.5 13.0Q559 44 559 93ZM42 194Q42 303 132.0 369.5Q222 436 418 436Q479 436 518.5 423.5Q558 411 592 393L584 386Q550 402 515.0 411.0Q480 420 436 420Q361 420 320.5 370.0Q280 320 280 229Q280 141 319.0 95.5Q358 50 420 50Q462 50 502.5 69.5Q543 89 570 126L581 120Q537 53 460.5 17.5Q384 -18 296 -18Q183 -18 112.5 41.5Q42 101 42 194Z"/><path transform="translate(900 0)" d="M353 890V758V751V-413Q353 -426 358.5 -434.0Q364 -442 377 -444L440 -454Q446 -455 448.0 -457.0Q450 -459 450 -462Q450 -464 448.0 -466.0Q446 -468 442 -468H39Q36 -468 33.5 -466.0Q31 -464 31 -462Q31 -459 34.0 -456.5Q37 -454 44 -453L90 -444Q103 -442 108.5 -434.0Q114 -426 114 -414V791Q114 797 111.0 800.5Q108 804 101 804H36Q31 804 29.0 806.0Q27 808 27 811Q27 814 29.5 815.5Q32 817 35 818L322 898Q331 901 334.5 901.5Q338 902 342 902Q347 902 350.0 898.5Q353 895 353 890ZM336 720 325 732Q392 816 463.5 857.0Q535 898 627 898Q734 898 816.0 845.5Q898 793 945.0 696.0Q992 599 992 465Q992 315 937.5 206.0Q883 97 789.5 38.0Q696 -21 580 -21Q482 -21 420.5 15.0Q359 51 318 128L336 137Q364 77 409.5 45.5Q455 14 513 14Q581 14 634.0 53.5Q687 93 717.5 185.5Q748 278 748 437Q748 585 721.0 675.5Q694 766 647.5 808.0Q601 850 541 850Q493 850 440.0 819.0Q387 788 336 720Z"/><path transform="translate(1927 0)" d="M373 1473V55Q373 42 378.5 34.0Q384 26 397 24L452 14Q458 14 460.0 11.5Q462 9 462 6Q462 4 460.0 2.0Q458 0 454 0H51Q48 0 45.5 2.0Q43 4 43 6Q43 9 46.0 11.5Q49 14 56 15L110 24Q123 26 128.5 34.0Q134 42 134 54V1373Q134 1379 131.0 1382.5Q128 1386 121 1386H56Q51 1386 49.0 1388.0Q47 1390 47 1393Q47 1397 49.5 1398.5Q52 1400 55 1401L342 1481Q351 1483 354.5 1483.5Q358 1484 362 1484Q367 1484 370.0 1481.0Q373 1478 373 1473Z"/><path transform="translate(2408 0)" d="M367 884V55Q367 42 372.5 34.0Q378 26 391 24L446 14Q452 14 454.0 11.5Q456 9 456 6Q456 4 454.0 2.0Q452 0 448 0H45Q42 0 39.5 2.0Q37 4 37 6Q37 9 39.0 10.5Q41 12 47 13L104 24Q117 26 122.5 34.0Q128 42 128 54V785Q128 791 125.0 794.5Q122 798 115 798H50Q45 798 43.0 800.0Q41 802 41 805Q41 808 43.5 809.5Q46 811 49 812L336 892Q345 895 348.5 895.5Q352 896 356 896Q361 896 364.0 892.5Q367 889 367 884ZM243 1022Q180 1022 140.5 1064.0Q101 1106 101 1166Q101 1227 140.5 1269.0Q180 1311 243 1311Q306 1311 346.5 1269.0Q387 1227 387 1166Q387 1106 346.5 1064.0Q306 1022 243 1022Z"/><path transform="translate(2877 0)" d="M502 -2H404Q397 -2 391.5 1.5Q386 5 383 12L83 809Q77 827 67.5 839.0Q58 851 43 854L2 863Q-5 865 -7.5 866.5Q-10 868 -10 871Q-10 875 -8.0 876.5Q-6 878 -3 878H446Q455 878 455 871Q455 868 452.5 866.5Q450 865 444 863L395 854Q345 844 335.0 829.5Q325 815 335 786L564 165L519 74L760 759Q774 799 760.5 822.5Q747 846 702 854L649 863Q643 865 640.5 866.5Q638 868 638 871Q638 875 640.5 876.5Q643 878 647 878H903Q907 878 909.0 876.5Q911 875 911 871Q911 868 908.0 866.5Q905 865 898 863L865 856Q837 849 819.0 828.0Q801 807 786 763L521 11Q519 4 514.0 1.0Q509 -2 502 -2Z"/><path transform="translate(3749 0)" d="M559 93V102L548 92V736Q548 808 518.0 846.0Q488 884 432 884Q370 884 339.0 853.0Q308 822 308 782V701Q308 651 273.0 617.0Q238 583 182 583Q143 583 117.5 606.5Q92 630 92 678Q92 731 134.0 781.5Q176 832 258.5 865.0Q341 898 461 898Q625 898 706.5 829.5Q788 761 788 635V116Q788 81 800.0 65.5Q812 50 830 50Q848 50 862.0 61.0Q876 72 880 98Q880 101 881.5 102.5Q883 104 885 104Q887 104 888.5 102.5Q890 101 890 98Q890 79 872.5 52.0Q855 25 816.0 3.5Q777 -18 712 -18Q632 -18 595.5 13.0Q559 44 559 93ZM42 194Q42 303 132.0 369.5Q222 436 418 436Q479 436 518.5 423.5Q558 411 592 393L584 386Q550 402 515.0 411.0Q480 420 436 420Q361 420 320.5 370.0Q280 320 280 229Q280 141 319.0 95.5Q358 50 420 50Q462 50 502.5 69.5Q543 89 570 126L581 120Q537 53 460.5 17.5Q384 -18 296 -18Q183 -18 112.5 41.5Q42 101 42 194Z"/></g></svg>
+<span>Pedidos</span></div>
+<nav><a href="#pedido" id="nPed">Fazer pedido</a><a href="#acompanhar" id="nAc">Acompanhar</a></nav></div></header>
+
+<div id="vPed">
+<div class="hero wrap">
+<h1>Conte qual aplicativo sua empresa precisa</h1>
+<p>Preencha em cerca de 3 minutos. Eu leio cada pedido pessoalmente e retorno pelo WhatsApp para conversarmos sobre a ideia e o prazo. A proposta de valor vem depois, de acordo com o que o seu app precisa.</p>
+<div class="steps"><div><b>1. Pedido</b>Você descreve o app</div><div><b>2. Conversa</b>Alinhamos os detalhes</div><div><b>3. Proposta</b>Prazo e valor por escrito</div><div><b>4. Produção</b>Você acompanha cada etapa</div></div>
+</div>
+<main class="wrap">
+<form id="f" novalidate>
+<div class="card"><h3>Sua empresa</h3>
+<div class="grid">
+<div><label for="empresa">Nome da empresa *</label><input id="empresa" autocomplete="organization"></div>
+<div><label for="segmento">Ramo de atividade *</label><select id="segmento"></select></div>
+<div><label for="cidade">Cidade</label><input id="cidade" autocomplete="address-level2"></div>
+</div></div>
+<div class="card"><h3>Contato</h3>
+<div class="grid">
+<div><label for="nome">Seu nome *</label><input id="nome" autocomplete="name"></div>
+<div><label for="whats">WhatsApp *</label><input id="whats" inputmode="tel" autocomplete="tel" placeholder="(11) 98888-7777"></div>
+<div><label for="email">E-mail</label><input id="email" type="email" autocomplete="email"></div>
+</div></div>
+<div class="card"><h3>O aplicativo</h3>
+<label for="tipo">Que tipo de app você imagina? *</label><select id="tipo" style="max-width:520px"></select>
+<p style="margin:20px 0 8px;font-weight:600">O que ele precisa fazer? <span class="hint">(marque quantas quiser)</span></p>
+<div class="chips" id="funcs"></div>
+<div style="margin-top:20px"><label for="desc">Descreva a ideia com suas palavras</label><textarea id="desc" placeholder="Ex.: quero que meus clientes façam o pedido pelo celular e que a cozinha receba na hora."></textarea></div>
+<div class="grid" style="margin-top:16px">
+<div><label for="usuarios">Quem vai usar?</label><select id="usuarios"><option value="">Selecione</option><option>Só meus clientes</option><option>Só minha equipe</option><option>Clientes e equipe</option></select></div>
+<div><label for="refs">App ou site que você gosta (referência)</label><input id="refs"></div>
+<div><label for="prazo">Para quando você precisa? *</label><select id="prazo"></select></div>
+<div><label for="origem">Como conheceu meu trabalho?</label><select id="origem"></select></div>
+</div></div>
+<p id="ferr" style="font-weight:700;color:#a3361b" hidden></p>
+<div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button type="submit">Enviar pedido</button><span class="hint">* campos obrigatórios</span></div>
+</form>
+<div id="done" class="card" hidden></div>
+</main>
+</div>
+
+<div id="vAc" hidden><main class="wrap" id="acBody"></main></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEG=['Restaurante ou lanchonete','Salão, barbearia ou estética','Clínica ou consultório','Academia ou estúdio','Loja ou comércio','Manutenção e serviços em campo','Distribuidora ou indústria','Educação','Outro'];
+const TIPOS=['Cardápio digital e pedidos','Agendamento e fidelidade','Ordens de serviço em campo','Portal do cliente (pedidos de revenda, 2ª via, status)','Gestão de equipe e ponto','Ainda não sei, quero ajuda para definir','Outro'];
+const FUNCS=['Cadastro de clientes','Agendamento','Cardápio ou catálogo','Pedidos online','Pagamento no app','Programa de pontos','Avaliações','Painel do dono','App da equipe','Estoque','Relatórios','Avisos pelo WhatsApp','Ordens de serviço','Escala da equipe'];
+const PRAZOS=['Urgente (até 15 dias)','Até 1 mês','1 a 3 meses','Sem pressa'];
+const ORIG=['Instagram','WhatsApp','Indicação','Google','Já sou cliente','Outro'];
+const STATUS=[['novo','Pedido recebido'],['conversa','Em conversa'],['proposta','Proposta enviada'],['dev','Em produção'],['entregue','Entregue']];
+const ETAPAS=['Planejamento','Design das telas','Desenvolvimento','Testes','Publicação'];
+const opts=(a)=>'<option value="">Selecione</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');
+$('#segmento').innerHTML=opts(SEG);$('#tipo').innerHTML=opts(TIPOS);$('#prazo').innerHTML=opts(PRAZOS);$('#origem').innerHTML=opts(ORIG);
+$('#funcs').innerHTML=FUNCS.map((x,i)=>`<label class="chip"><input type="checkbox" value="${esc(x)}" id="fn${i}"><span>${esc(x)}</span></label>`).join('');
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copiado')}catch{toast('Selecione o texto e copie')}}
+
+function route(){
+  const h=location.hash.slice(1);
+  const ac=h==='acompanhar'||h.startsWith('c=');
+  $('#vPed').hidden=ac;$('#vAc').hidden=!ac;
+  $('#nPed').toggleAttribute('aria-current',!ac);$('#nAc').toggleAttribute('aria-current',ac);
+  if(ac){$('#nAc').setAttribute('aria-current','page');renderTrack(h)}else $('#nPed').setAttribute('aria-current','page');
+}
+addEventListener('hashchange',route);
+
+const SB_URL='https://sysliwquqikrksyelebt.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5c2xpd3F1cWlrcmtzeWVsZWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDA5NTUsImV4cCI6MjExMjc3Njk1NX0.FTJU31B50M91v9lkiLLbHvVDxd_XpwktdbEpC7F6ADM';
+async function rpc(fn,body){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(await r.text());
+  return r.json();
+}
+const trackUrl=(c,t)=>location.href.split('#')[0]+'#c='+encodeURIComponent(c)+'&t='+encodeURIComponent(t);
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const g=id=>$('#'+id).value.trim();
+  const p={empresa:g('empresa'),segmento:g('segmento'),cidade:g('cidade'),nome:g('nome'),whats:g('whats'),email:g('email'),tipo:g('tipo'),
+    funcs:[...document.querySelectorAll('#funcs input:checked')].map(i=>i.value),descr:g('desc'),usuarios:g('usuarios'),refs:g('refs'),prazo:g('prazo'),origem:g('origem')};
+  const miss=[['empresa','nome da empresa'],['segmento','ramo'],['nome','seu nome'],['whats','WhatsApp'],['tipo','tipo de app'],['prazo','prazo']].filter(([k])=>!p[k]);
+  const err=$('#ferr');
+  if(miss.length){err.textContent='Falta preencher: '+miss.map(m=>m[1]).join(', ')+'.';err.hidden=false;$('#'+miss[0][0]).focus();return}
+  err.hidden=true;
+  const btn=$('#f button[type=submit]');btn.disabled=true;btn.textContent='Enviando...';
+  let res;
+  try{res=await rpc('criar_pedido',{p})}catch(x){console.warn(x);err.textContent='Não consegui enviar agora. Verifique sua internet e tente de novo.';err.hidden=false;btn.disabled=false;btn.textContent='Enviar pedido';return}
+  btn.disabled=false;btn.textContent='Enviar pedido';
+  const link=trackUrl(res.codigo,res.token);
+  try{localStorage.setItem('apliva_ultimo',link)}catch{}
+  const d=$('#done');
+  d.innerHTML=`<h2>Pedido enviado!</h2><p>Recebi seu pedido <b id="dc"></b>. Vou ler com atenção e falar com você pelo WhatsApp em até 2 dias úteis.</p><p>Guarde o link abaixo: por ele você acompanha cada etapa do seu pedido.</p><pre class="copy" id="dl"></pre><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="go">Acompanhar meu pedido</a><button class="ghost" id="cp" type="button">Copiar link</button></div>`;
+  $('#dc').textContent=res.codigo;$('#dl').textContent=link;$('#go').href=link;
+  $('#cp').onclick=()=>copy(link);
+  $('#f').reset();$('#f').hidden=true;d.hidden=false;scrollTo(0,0);
+});
+
+async function renderTrack(h){
+  const B=$('#acBody');
+  const q=new URLSearchParams(h);const c=q.get('c'),t=q.get('t');
+  if(!c||!t){
+    let last='';try{last=localStorage.getItem('apliva_ultimo')||''}catch{}
+    B.innerHTML=`<h1>Acompanhe seu pedido</h1><p class="hint" style="font-size:17px;max-width:60ch">Abra o link de acompanhamento que você recebeu ao enviar o pedido, ou o que eu enviei pelo WhatsApp.</p>${last?'<p><a class="btn" id="lastL">Abrir meu último pedido</a></p>':''}`;
+    if(last)$('#lastL').href=last;return;
+  }
+  B.innerHTML='<p class="hint">Carregando seu pedido...</p>';
+  let r;try{r=await rpc('acompanhar',{c,t})}catch(x){console.warn(x);B.innerHTML='<div class="notice">Não consegui carregar agora. Tente de novo em instantes.</div>';return}
+  if(!r){B.innerHTML='<div class="notice">Não encontrei este pedido. Confira se o link está completo.</div>';return}
+  const si=Math.max(0,STATUS.findIndex(s=>s[0]===r.status));
+  const lost=r.status==='perdido';
+  const et=Math.min(ETAPAS.length,Math.max(0,+r.etapa||0));
+  const pct=r.status==='entregue'?100:r.status==='dev'?Math.round(et/ETAPAS.length*100):0;
+  B.innerHTML=`<p class="hint">Pedido <b id="tc"></b> · atualizado em <span id="td"></span></p><h1 id="te"></h1><p id="tt" class="hint" style="font-size:17px;margin-top:8px"></p>
+  ${lost?'<div class="notice" style="margin-top:18px">Este pedido foi encerrado. Se quiser retomar, me chame no WhatsApp.</div>':''}
+  <div class="track"><div class="card"><h3 style="margin-bottom:16px">Andamento</h3><ul class="tl">${STATUS.map(([k,v],i)=>{
+    const cls=lost?'':i<si||r.status==='entregue'?'done':i===si?'now':'';
+    let extra='';
+    if(k==='dev'&&(r.status==='dev'||r.status==='entregue'))extra=`<div class="bar"><i style="width:${pct}%"></i></div><span class="hint">${r.status==='entregue'?'Todas as etapas concluídas':`Etapa atual: ${esc(ETAPAS[Math.min(et,ETAPAS.length-1)])} · ${pct}% concluído`}</span>`;
+    return `<li class="${cls}"><span class="mk">${cls==='done'?'✓':''}</span><div><b>${v}</b>${extra}</div></li>`}).join('')}</ul></div>
+  <div class="card"><h3 style="margin-bottom:12px">Atualizações</h3><ul class="upd" id="tu"></ul></div></div>`;
+  $('#tc').textContent=r.codigo;$('#te').textContent=r.empresa||'Seu pedido';$('#tt').textContent=r.tipo||'';
+  $('#td').textContent=new Date(r.atualizado).toLocaleDateString('pt-BR');
+  const u=Array.isArray(r.upd)?r.upd:[];const ul=$('#tu');
+  if(!u.length)ul.innerHTML='<li class="hint">Ainda não há atualizações.</li>';
+  else [...u].reverse().forEach(x=>{const li=document.createElement('li');const s=document.createElement('span');s.className='hint';s.textContent=new Date(x.t).toLocaleDateString('pt-BR');const p=document.createElement('div');p.textContent=x.x;li.append(s,p);ul.append(li)});
+}
+route();
+}
+</script>
+</body>
+</html>
