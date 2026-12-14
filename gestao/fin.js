@@ -14,7 +14,7 @@ const KIT=[
  ['Apple Developer','https://developer.apple.com/programs/enroll/',0,'Loja iPhone (anual).'],
  ['Firebase','https://console.firebase.google.com/',0,'Notificações push.']];
 const NFSE='https://www.nfse.gov.br/EmissorNacional/';
-let L=[],R=[],C=[],scope='geral',loaded=false,fTipo='',fMes='';
+let L=[],R=[],C=[],Q=[],genDone=false,scope='geral',loaded=false,fTipo='',fMes='';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ym=s=>String(s||'').slice(0,7);
 const fmtD=s=>{if(!s)return'';const [y,m,d]=s.slice(0,10).split('-');return `${d}/${m}/${y}`};
@@ -23,9 +23,10 @@ const opts=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).
 const pedName=id=>{const p=A.rows.find(r=>r.id===id);return p?p.empresa:''};
 
 async function load(){
-  const [a,b,c]=await Promise.all([A.SB.from('lancamentos').select('*').order('data',{ascending:false}),A.SB.from('recorrentes').select('*').order('proximo'),A.SB.from('contas_projeto').select('*').order('criado')]);
-  if(a.error||b.error||c.error){console.warn(a.error||b.error||c.error);A.toast('Não consegui carregar o financeiro');return}
-  L=a.data;R=b.data;C=c.data;loaded=true;render();
+  if(!genDone&&A.rows.length){genDone=true;await gerarMensalidades()}
+  const [a,b,c,d]=await Promise.all([A.SB.from('lancamentos').select('*').order('data',{ascending:false}),A.SB.from('recorrentes').select('*').order('proximo'),A.SB.from('contas_projeto').select('*').order('criado'),A.SB.from('cobrancas').select('*').order('vencimento')]);
+  if(a.error||b.error||c.error||d.error){console.warn(a.error||b.error||c.error||d.error);A.toast('Não consegui carregar o financeiro');return}
+  L=a.data;R=b.data;C=c.data;Q=d.data;loaded=true;render();
 }
 function projects(){
   const used=new Set([...L,...R,...C].map(x=>x.pedido_id).filter(Boolean));
@@ -47,6 +48,7 @@ function render(){
   const rec=rs.reduce((s,r)=>s+mensal(r),0);
   const venc=rs.filter(r=>r.proximo&&r.proximo<=today()).length;
   const nfp=ls.filter(x=>x.tipo==='entrada'&&x.nf_status!=='emitida').length;
+  const qs=Q.filter(inScope),qa=qs.filter(x=>!x.pago),aRec=qa.reduce((s,x)=>s+(+x.valor||0),0),atr=qa.filter(x=>x.vencimento<today()).reduce((s,x)=>s+(+x.valor||0),0);
   const proj=scope==='geral'?null:A.rows.find(r=>r.id===scope);
   M.innerHTML=`
   <div class="head"><h1>Financeiro</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="fE" type="button">Nova entrada</button><button class="ghost" id="fS" type="button">Nova saída</button><button class="ghost" id="fR" type="button">Custo recorrente</button>${proj?'<button class="ghost" id="fC" type="button">Conta / plataforma</button>':''}</div></div>
@@ -56,13 +58,15 @@ function render(){
     <div class="kpi"><b>${brl(eM-sM)}</b>Saldo de ${MES[+mes.slice(5)-1]} (${brl(eM)} entrou, ${brl(sM)} saiu)</div>
     <div class="kpi"><b>${brl(eT-sT)}</b>Saldo total${proj?' do projeto':''}</div>
     <div class="kpi"><b>${brl(rec)}</b>Custos fixos por mês${venc?` <span class="late">· ${venc} vencido${venc>1?'s':''}</span>`:''}</div>
+    <div class="kpi"><b>${brl(aRec)}</b>A receber dos clientes${atr?` <span class="late">· ${brl(atr)} atrasado</span>`:''}</div>
     <div class="kpi"><b>${nfp}</b>Notas a emitir</div>
   </div>
   <div class="card"><h3 style="margin-bottom:4px">Entradas e saídas, últimos 12 meses</h3><p class="hint" style="margin:0 0 12px"><span class="sw in"></span>Entradas <span class="sw out"></span>Saídas</p><div class="chart" id="chart"></div></div>
   ${scope==='geral'?`<div class="card" style="margin-top:16px"><h3 style="margin-bottom:12px">Resultado por projeto</h3><div id="byp"></div></div>`:''}
   <div class="fcols">
   <div class="card"><div class="row" style="margin-bottom:10px"><h3>Lançamentos</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="fTipo" aria-label="Tipo"><option value="">Todos</option><option value="entrada">Entradas</option><option value="saida">Saídas</option><option value="nf">Notas a emitir</option></select><input id="fMes" type="month" aria-label="Mês" value="${esc(fMes)}"></div></div><div id="lanc"></div></div>
-  <div><div class="card"><h3 style="margin-bottom:10px">Custos recorrentes</h3><div id="recs"></div></div>
+  <div><div class="card"><div class="row" style="margin-bottom:10px"><h3>${proj?'Cobranças do cliente':'A receber'}</h3>${proj?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost sm" id="qP" type="button">Parcelas</button><button class="ghost sm" id="qM" type="button">Mensalidade</button><button class="ghost sm" id="qA" type="button">Avulsa</button></div>':''}</div><div id="cobs"></div></div>
+  <div class="card" style="margin-top:16px"><h3 style="margin-bottom:10px">Custos recorrentes</h3><div id="recs"></div></div>
   ${proj?`<div class="card" style="margin-top:16px"><h3 style="margin-bottom:4px">Estrutura do projeto</h3><p class="hint" style="margin:0 0 10px">Cada projeto tem o próprio e-mail e as próprias contas. Toque em Criar conta: o e-mail é copiado e a página de cadastro abre.</p>
   <label for="pemail">E-mail deste projeto</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pemail" type="email" placeholder="ex.: sabordacasa.app@gmail.com" style="flex:1 1 220px"><button class="ghost" id="pesave" type="button">Salvar</button></div>
   <div id="kit" style="margin-top:12px"></div></div>
@@ -70,7 +74,7 @@ function render(){
   </div>`;
   $('#fTipo').value=fTipo;
   chart(ls);if(scope==='geral')byProject(P);
-  listL(ls);listR(rs);if(proj){listC();kit(proj)}
+  listL(ls);listR(rs);listQ(qs,proj);if(proj){listC();kit(proj);$('#qP').onclick=()=>editParcelas(proj);$('#qM').onclick=()=>editMens(proj);$('#qA').onclick=()=>editQ({pedido_id:proj.id})}
   M.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{scope=b.dataset.p;render()});
   $('#fE').onclick=()=>editL({tipo:'entrada'});$('#fS').onclick=()=>editL({tipo:'saida'});$('#fR').onclick=()=>editR({});
   if(proj)$('#fC').onclick=()=>editC({});
@@ -217,5 +221,93 @@ function kit(p){
   el.querySelectorAll('[data-kd]').forEach(b=>b.onclick=async()=>{const [n]=KIT[+b.dataset.kd];
     const {error}=await A.SB.from('contas_projeto').insert({pedido_id:p.id,plataforma:n,conta:em||null});if(error){A.toast('Não consegui salvar');return}A.toast(n+' marcada como cadastrada');load()});
 }
-A.fin={render,load,reset(){L=[];R=[];C=[];loaded=false;scope='geral'}};
+function ymOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+async function gerarMensalidades(){
+  const rows=[];const now=new Date();const lim=ymOf(new Date(now.getFullYear(),now.getMonth()+1,1));
+  A.rows.filter(p=>p.mens_ativa&&+p.mens_valor>0&&p.mens_inicio).forEach(p=>{
+    const [y,m]=p.mens_inicio.split('-').map(Number);let d=new Date(y,m-1,1);let n=0;
+    while(ymOf(d)<=lim&&n<60){const ref=ymOf(d);rows.push({pedido_id:p.id,tipo:'mensalidade',descricao:'Mensalidade '+MES[d.getMonth()]+'/'+String(d.getFullYear()).slice(2),valor:+p.mens_valor,vencimento:ref+'-'+String(p.mens_dia||10).padStart(2,'0'),ref});d=new Date(d.getFullYear(),d.getMonth()+1,1);n++}
+  });
+  if(rows.length){const {error}=await A.SB.from('cobrancas').upsert(rows,{onConflict:'pedido_id,ref',ignoreDuplicates:true});if(error)console.warn(error)}
+}
+const trackUrl=p=>new URL('../',location.href).href+'#c='+encodeURIComponent(p.codigo)+'&t='+encodeURIComponent(p.token);
+function listQ(qs,proj){
+  const el=$('#cobs');const hoje=today();
+  let head='';
+  if(proj){const tot=qs.reduce((s,x)=>s+(+x.valor||0),0),pg=qs.filter(x=>x.pago).reduce((s,x)=>s+(+x.valor||0),0);
+    head=`<div class="qsum"><div><b>${brl(pg)}</b>pago</div><div><b>${brl(tot-pg)}</b>falta</div><div><b>${brl(tot)}</b>total lançado</div></div>${proj.mens_ativa?`<p class="hint" style="margin:0 0 8px">Mensalidade de ${brl2(proj.mens_valor)}, todo dia ${proj.mens_dia}.</p>`:''}`}
+  const list=proj?qs:qs.filter(x=>!x.pago);
+  el.innerHTML=head+(list.length?list.map(x=>{const late=!x.pago&&x.vencimento<hoje;return `<div class="rrow"><div><b>${esc(x.descricao||'Cobrança')}</b><small>${!proj?esc(pedName(x.pedido_id))+' · ':''}${brl2(x.valor)} · vence ${fmtD(x.vencimento)}</small><small class="${x.pago?'okc':late?'late':''}">${x.pago?'Pago em '+fmtD(x.pago_em):late?'Atrasado':'Em aberto'}</small></div><div class="rb">${x.pago?'':`<button type="button" data-qp="${esc(x.id)}">Recebi</button>`}<button class="ghost" type="button" data-qe="${esc(x.id)}">${x.pago?'Ver':'Editar'}</button></div></div>`}).join(''):`<p class="hint" style="margin:0">${proj?'Nenhuma cobrança ainda. Crie parcelas, uma mensalidade ou uma cobrança avulsa.':'Nada em aberto.'}</p>`);
+  el.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>pagar(Q.find(x=>x.id===b.dataset.qp),b));
+  el.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>editQ(Q.find(x=>x.id===b.dataset.qe)));
+}
+async function pagar(q,btn){
+  if(btn)btn.disabled=true;const p=A.rows.find(r=>r.id===q.pedido_id);
+  const {data,error}=await A.SB.from('lancamentos').insert({tipo:'entrada',valor:q.valor,data:today(),descricao:q.descricao||'Pagamento',categoria:q.tipo==='mensalidade'?'Manutenção mensal':'Desenvolvimento',forma:'Pix',pedido_id:q.pedido_id,tomador_nome:p?.empresa||null}).select().single();
+  if(error){console.warn(error);if(btn)btn.disabled=false;A.toast('Não consegui registrar');return}
+  const r2=await A.SB.from('cobrancas').update({pago:true,pago_em:today(),lancamento_id:data.id}).eq('id',q.id);
+  if(r2.error){A.toast('Não consegui registrar');return}
+  A.toast('Pagamento registrado e entrada lançada. Lembre de emitir a nota.');A.closeDrawer();load();
+}
+function editQ(q){
+  const isNew=!q.id,D=$('#drawer');const p=A.rows.find(r=>r.id===q.pedido_id);
+  D.innerHTML=`<div class="row"><h2 id="dTitle">${isNew?'Nova cobrança':'Cobrança'}</h2><button class="ghost" id="dx" type="button">Fechar</button></div>
+  <p class="hint" id="qpn"></p>
+  <div class="sec"><div class="grid">
+   <div style="grid-column:1/-1"><label for="q_desc">Descrição</label><input id="q_desc" placeholder="Ex.: Parcela 2 de 3"></div>
+   <div><label for="q_val">Valor (R$)</label><input id="q_val" type="number" inputmode="decimal" min="0" step="0.01"></div>
+   <div><label for="q_venc">Vencimento</label><input id="q_venc" type="date"></div></div>
+   <p class="hint" id="qst" style="margin:10px 0 0"></p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${q.pago?'<button class="ghost" id="qund" type="button">Desfazer pagamento</button>':`<button id="qsave" type="button">Salvar</button>${isNew?'':'<button class="ghost" id="qpay" type="button">Recebi</button><a class="btn ghost" id="qwa" target="_blank" rel="noopener">Cobrar pelo WhatsApp</a>'}`}</div>${isNew?'':delBtn}`;
+  $('#qpn').textContent=p?p.empresa+' · '+p.codigo:'';
+  $('#q_desc').value=q.descricao||'';$('#q_val').value=q.valor??'';$('#q_venc').value=q.vencimento||today();
+  $('#qst').textContent=q.pago?'Pago em '+fmtD(q.pago_em)+'. A entrada já está nos lançamentos.':'';
+  if(q.pago){['q_desc','q_val','q_venc'].forEach(i=>$('#'+i).disabled=true);
+    $('#qund').onclick=async()=>{if(q.lancamento_id)await A.SB.from('lancamentos').delete().eq('id',q.lancamento_id);const {error}=await A.SB.from('cobrancas').update({pago:false,pago_em:null,lancamento_id:null}).eq('id',q.id);if(error){A.toast('Não consegui desfazer');return}A.toast('Pagamento desfeito');A.closeDrawer();load()}}
+  else{
+    $('#qsave').onclick=async()=>{const o={pedido_id:q.pedido_id,descricao:$('#q_desc').value.trim()||'Cobrança',valor:+$('#q_val').value||0,vencimento:$('#q_venc').value||today()};if(!(o.valor>0)){A.toast('Informe o valor');return}
+      const {error}=q.id?await A.SB.from('cobrancas').update(o).eq('id',q.id):await A.SB.from('cobrancas').insert({...o,tipo:'parcela'});if(error){console.warn(error);A.toast('Não consegui salvar');return}A.toast('Salvo');A.closeDrawer();load()};
+    if(!isNew){$('#qpay').onclick=()=>pagar(q);
+      const n=String(p?.whats||'').replace(/\D/g,'');const num=n.length>=10&&n.length<=11?'55'+n:n;
+      const msg=`Olá${p?.nome?', '+p.nome.split(' ')[0]:''}! Lembrete da Apliva: ${q.descricao||'cobrança'} de ${brl2(q.valor)}, com vencimento em ${fmtD(q.vencimento)}. Você acompanha seus pagamentos aqui: ${p?trackUrl(p):''}`;
+      $('#qwa').href=`https://wa.me/${num}?text=${encodeURIComponent(msg)}`}}
+  if(!isNew)confirmDel(async()=>{const {error}=await A.SB.from('cobrancas').delete().eq('id',q.id);if(error){A.toast('Não consegui excluir');return}A.closeDrawer();load()});
+  A.show();
+}
+function editParcelas(p){
+  const D=$('#drawer');
+  D.innerHTML=`<div class="row"><h2 id="dTitle">Criar parcelas</h2><button class="ghost" id="dx" type="button">Fechar</button></div>
+  <div class="sec"><div class="grid">
+   <div><label for="pp_tot">Valor total (R$)</label><input id="pp_tot" type="number" inputmode="decimal" min="0" step="0.01"></div>
+   <div><label for="pp_n">Número de parcelas</label><input id="pp_n" type="number" min="1" max="24" value="2"></div>
+   <div><label for="pp_d">Primeiro vencimento</label><input id="pp_d" type="date"></div>
+   <div><label for="pp_desc">Descrição</label><input id="pp_desc" value="Desenvolvimento do app"></div></div>
+   <p class="hint" id="pp_prev" style="margin:10px 0 0"></p></div>
+  <div style="margin-top:16px"><button id="ppsave" type="button">Criar parcelas</button></div>`;
+  $('#pp_tot').value=p.valor||'';$('#pp_d').value=today();
+  const prev=()=>{const t=+$('#pp_tot').value||0,n=Math.max(1,Math.min(24,+$('#pp_n').value||1));$('#pp_prev').textContent=t?`${n}x de ${brl2(Math.floor(t/n*100)/100)}, uma por mês.`:''};
+  ['pp_tot','pp_n'].forEach(i=>$('#'+i).oninput=prev);prev();
+  $('#ppsave').onclick=async()=>{const t=+$('#pp_tot').value||0,n=Math.max(1,Math.min(24,+$('#pp_n').value||1)),d0=$('#pp_d').value||today(),ds=$('#pp_desc').value.trim()||'Parcela';
+    if(!(t>0)){A.toast('Informe o valor total');return}
+    const base=Math.floor(t/n*100)/100;const rows=[];for(let i=0;i<n;i++){const v=i===n-1?Math.round((t-base*(n-1))*100)/100:base;rows.push({pedido_id:p.id,tipo:'parcela',descricao:n>1?`${ds} · parcela ${i+1} de ${n}`:ds,valor:v,vencimento:addMonths(d0,i)})}
+    const {error}=await A.SB.from('cobrancas').insert(rows);if(error){console.warn(error);A.toast('Não consegui criar');return}A.toast(n+' parcela(s) criada(s)');A.closeDrawer();load()};
+  A.show();
+}
+function editMens(p){
+  const D=$('#drawer');
+  D.innerHTML=`<div class="row"><h2 id="dTitle">Mensalidade</h2><button class="ghost" id="dx" type="button">Fechar</button></div>
+  <div class="sec"><p class="hint" style="margin:0 0 10px">Para manutenção, hospedagem incluída ou suporte. O app cria a cobrança de cada mês sozinho, e o cliente vê na página dele.</p><div class="grid">
+   <div><label for="m_val">Valor por mês (R$)</label><input id="m_val" type="number" inputmode="decimal" min="0" step="0.01"></div>
+   <div><label for="m_dia">Dia do vencimento</label><input id="m_dia" type="number" min="1" max="28"></div>
+   <div><label for="m_ini">Começa em</label><input id="m_ini" type="month"></div></div>
+   <label class="chk"><input type="checkbox" id="m_at"> Mensalidade ativa</label></div>
+  <div style="margin-top:16px"><button id="msave" type="button">Salvar</button></div>`;
+  $('#m_val').value=p.mens_valor||'';$('#m_dia').value=p.mens_dia||10;$('#m_ini').value=(p.mens_inicio||today()).slice(0,7);$('#m_at').checked=p.mens_ativa!==false;
+  $('#msave').onclick=async()=>{const o={mens_valor:+$('#m_val').value||0,mens_dia:Math.max(1,Math.min(28,+$('#m_dia').value||10)),mens_inicio:($('#m_ini').value||today().slice(0,7))+'-01',mens_ativa:$('#m_at').checked};
+    if(o.mens_ativa&&!(o.mens_valor>0)){A.toast('Informe o valor');return}
+    const {error}=await A.SB.from('pedidos').update(o).eq('id',p.id);if(error){console.warn(error);A.toast('Não consegui salvar');return}
+    Object.assign(p,o);genDone=false;A.toast('Mensalidade salva');A.closeDrawer();load()};
+  A.show();
+}
+A.fin={render,load,reset(){L=[];R=[];C=[];Q=[];genDone=false;loaded=false;scope='geral'}};
 }

@@ -131,6 +131,11 @@ pre.copy{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 .rrow b{display:block}.rrow small{display:block;color:var(--mut);font-size:13px}
 .rb{display:flex;gap:6px;flex-wrap:wrap}.rb button,.rb .btn{padding:8px 12px;min-height:40px;font-size:14px}
 .kit.done b{color:var(--ok)}
+.qsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.qsum div{background:var(--bg);border-radius:10px;padding:10px;font-size:13px;color:var(--mut)}
+.qsum b{display:block;font-size:17px;color:var(--pet)}
+.okc{color:var(--ok)!important;font-weight:700}
+button.sm{padding:6px 10px;min-height:36px;font-size:13px}
 .prow{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:none!important;color:var(--ink)!important;padding:6px 0;min-height:40px;font-weight:600;text-align:start}
 .pbar{height:12px;background:var(--tint);border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--pet);border-radius:99px}.pbar i.neg{background:#c9785f}
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600}.chk input{width:20px;min-height:20px}
@@ -348,7 +353,7 @@ async function load(){
   const {data,error}=await SB.from('pedidos').select('*').order('criado',{ascending:false});
   if(error){console.warn(error);toast('Não consegui carregar os pedidos');loaded=true;render();return}
   rows=data.map(x=>({...x,desc:x.descr,criado:Date.parse(x.criado),proximo:x.proximo||'',valor:+x.valor||0}));
-  canPanel=true;loaded=true;render();if(!$('#fin').hidden)window.APL.fin?.render();
+  canPanel=true;loaded=true;render();if(!$('#fin').hidden)window.APL.fin?.load();
 }
 async function save(id,u){
   const p={status:u.status,etapa:u.etapa,valor:u.valor,proximo:u.proximo||null,notas:u.notas,upd:u.upd,tarefas:u.tarefas,previa:u.previa,entrega_prev:u.entrega_prev,atualizado:new Date().toISOString()};
