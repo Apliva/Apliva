@@ -282,7 +282,7 @@ function openNew(){
 function openDrawer(id){
   const r=rows.find(x=>x.id===id);if(!r)return;
   const D=$('#drawer');
-  let st=r.status,et=+r.etapa||0,upd=[...(r.upd||[])];
+  let st=r.status,et=+r.etapa||0,upd=[...(r.upd||[])],tar=(r.tarefas||[]).map(x=>({...x}));
   D.innerHTML=`<div class="row"><div><p class="hint" style="margin:0" id="dCode"></p><h2 id="dTitle"></h2></div><button class="ghost" id="dx" type="button">Fechar</button></div>
   <div class="sec"><h3>Status</h3><div class="stbtns" id="stb">${STATUS.map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${st===k}">${v}</button>`).join('')}</div>
   <div style="margin-top:12px"><label for="e_et">Etapa da produção</label><select id="e_et">${ETAPAS.map((x,i)=>`<option value="${i}">${i+1}. ${x}</option>`).join('')}</select><p class="hint" style="margin:4px 0 0">O cliente vê a etapa e o percentual quando o status está em produção.</p></div></div>
@@ -291,8 +291,13 @@ function openDrawer(id){
    <div><label for="e_prox">Próximo contato</label><input id="e_prox" type="date"></div>
    <div style="grid-column:1/-1"><label for="e_notas">Anotações internas <span class="hint">(só você vê)</span></label><textarea id="e_notas"></textarea></div></div></div>
   <div class="sec"><h3>Atualizações para o cliente</h3><p class="hint" style="margin:0 0 8px">O que você escrever aqui aparece na página de acompanhamento do cliente.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="u_txt" placeholder="Ex.: Telas iniciais prontas para sua aprovação" style="flex:1 1 240px"><button class="ghost" id="u_add" type="button">Adicionar</button></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="u_txt" placeholder="Ex.: Telas iniciais prontas para sua aprovação" style="flex:1 1 240px"><input id="u_lnk" type="url" placeholder="Link opcional (https://...)" style="flex:1 1 200px"><button class="ghost" id="u_add" type="button">Adicionar</button></div>
    <ul class="upd" id="u_list"></ul></div>
+  <div class="sec"><h3>O que o cliente acompanha</h3>
+   <div class="grid"><div><label for="e_prev">Previsão de entrega</label><input id="e_prev" type="date"></div><div><label for="e_previa">Link da prévia do app</label><input id="e_previa" type="url" placeholder="https://"></div></div>
+   <p style="margin:16px 0 6px;font-weight:700">Tarefas da produção</p><p class="hint" style="margin:0 0 8px">O cliente vê cada tarefa, por etapa, e o que já foi concluído. O percentual sai das tarefas marcadas.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="t_txt" placeholder="Ex.: Tela de cardápio" style="flex:1 1 200px"><select id="t_et" style="flex:0 1 190px">${ETAPAS.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select><button class="ghost" id="t_add" type="button">Adicionar</button></div>
+   <ul class="upd" id="t_list"></ul></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button id="esave" type="button">Salvar alterações</button></div>
   <div class="sec"><h3>Avisar o cliente</h3><p class="hint" style="margin:0 0 10px">Salve primeiro. A mensagem leva o status, a última atualização e o link de acompanhamento.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="waSend" target="_blank" rel="noopener">Enviar atualização pelo WhatsApp</a><button class="ghost" id="cpTrack" type="button">Copiar link de acompanhamento</button><a class="btn ghost" id="seeTrack" target="_blank" rel="noopener">Ver como o cliente vê</a></div></div>
@@ -305,9 +310,15 @@ function openDrawer(id){
   const F=[['Contato',r.nome],['WhatsApp',r.whats],['E-mail',r.email],['Ramo',r.segmento],['Cidade',r.cidade],['Tipo de app',r.tipo],['Funções',(r.funcs||[]).join(', ')],['Ideia',r.desc],['Quem usa',r.usuarios],['Referência',r.refs],['Prazo',r.prazo],['Conheceu por',r.origem],['Investimento',r.orcamento]].filter(x=>x[1]);
   $('#facts').innerHTML=F.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   $('#hist').innerHTML=(r.hist||[]).map(h=>`<li>${esc(SL[h.s]||h.s)} em ${esc(fmtDT(h.t))}</li>`).join('');
-  const drawUpd=()=>{const ul=$('#u_list');ul.innerHTML='';[...upd].reverse().forEach((u)=>{const li=document.createElement('li');const d=document.createElement('div');const s=document.createElement('span');s.className='hint';s.textContent=fmtDT(u.t)+' · ';d.append(s,document.createTextNode(u.x));const b=document.createElement('button');b.className='ghost';b.type='button';b.textContent='Remover';b.onclick=()=>{upd=upd.filter(x=>x!==u);drawUpd()};li.append(d,b);ul.append(li)});if(!upd.length)ul.innerHTML='<li class="hint">Nenhuma atualização ainda.</li>'};
+  const drawUpd=()=>{const ul=$('#u_list');ul.innerHTML='';[...upd].reverse().forEach((u)=>{const li=document.createElement('li');const d=document.createElement('div');const s=document.createElement('span');s.className='hint';s.textContent=fmtDT(u.t)+' · ';d.append(s,document.createTextNode(u.x));if(u.l){const a=document.createElement('a');a.href=u.l;a.target='_blank';a.rel='noopener';a.textContent=' (link)';d.append(a)}const b=document.createElement('button');b.className='ghost';b.type='button';b.textContent='Remover';b.onclick=()=>{upd=upd.filter(x=>x!==u);drawUpd()};li.append(d,b);ul.append(li)});if(!upd.length)ul.innerHTML='<li class="hint">Nenhuma atualização ainda.</li>'};
   drawUpd();
-  $('#u_add').onclick=()=>{const v=$('#u_txt').value.trim();if(!v)return;upd.push({t:new Date().toISOString(),x:v});$('#u_txt').value='';drawUpd()};
+  $('#u_add').onclick=()=>{const v=$('#u_txt').value.trim();if(!v)return;const l=$('#u_lnk').value.trim();const o={t:new Date().toISOString(),x:v};if(/^https:\/\//.test(l))o.l=l;upd.push(o);$('#u_txt').value='';$('#u_lnk').value='';drawUpd()};
+  $('#e_prev').value=r.entrega_prev||'';$('#e_previa').value=r.previa||'';$('#t_et').value=String(et);
+  const drawTar=()=>{const ul=$('#t_list');ul.innerHTML='';if(!tar.length){ul.innerHTML='<li class="hint">Nenhuma tarefa ainda.</li>';return}
+    [...tar].sort((a,b)=>a.e-b.e).forEach(t=>{const li=document.createElement('li');const lb=document.createElement('label');lb.className='chk';lb.style.margin='0';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.ok;cb.onchange=()=>{t.ok=cb.checked;t.f=cb.checked?new Date().toISOString():null};const sp=document.createElement('span');sp.textContent=t.x;const sm=document.createElement('small');sm.className='hint';sm.textContent=' · '+ETAPAS[t.e]||'';lb.append(cb,sp,sm);const b=document.createElement('button');b.className='ghost';b.type='button';b.textContent='Remover';b.onclick=()=>{tar=tar.filter(x=>x!==t);drawTar()};li.append(lb,b);ul.append(li)})};
+  drawTar();
+  $('#t_add').onclick=()=>{const v=$('#t_txt').value.trim();if(!v)return;tar.push({x:v,e:+$('#t_et').value||0,ok:false});$('#t_txt').value='';drawTar()};
+  $('#t_txt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#t_add').click()}});
   $('#u_txt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#u_add').click()}});
   D.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st=b.dataset.s;D.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const refreshLinks=()=>{
@@ -322,7 +333,7 @@ function openDrawer(id){
   refreshLinks();
   $('#esave').onclick=async()=>{
     const now=new Date().toISOString();
-    const u={status:st,etapa:+$('#e_et').value||0,valor:+$('#e_valor').value||0,proximo:$('#e_prox').value,notas:$('#e_notas').value,upd};
+    const pv=$('#e_previa').value.trim();const u={status:st,etapa:+$('#e_et').value||0,valor:+$('#e_valor').value||0,proximo:$('#e_prox').value,notas:$('#e_notas').value,upd,tarefas:tar,previa:/^https:\/\//.test(pv)?pv:null,entrega_prev:$('#e_prev').value||null};
     if(st!==r.status)u.hist=[...(r.hist||[]),{s:st,t:now}];
     const b=$('#esave');b.disabled=true;b.textContent='Salvando...';
     try{await save(id,u);Object.assign(r,u);toast('Salvo');refreshLinks();load()}catch(x){console.warn(x);toast('Não consegui salvar. Tente de novo.')}
@@ -340,7 +351,7 @@ async function load(){
   canPanel=true;loaded=true;render();if(!$('#fin').hidden)window.APL.fin?.render();
 }
 async function save(id,u){
-  const p={status:u.status,etapa:u.etapa,valor:u.valor,proximo:u.proximo||null,notas:u.notas,upd:u.upd,atualizado:new Date().toISOString()};
+  const p={status:u.status,etapa:u.etapa,valor:u.valor,proximo:u.proximo||null,notas:u.notas,upd:u.upd,tarefas:u.tarefas,previa:u.previa,entrega_prev:u.entrega_prev,atualizado:new Date().toISOString()};
   if(u.hist)p.hist=u.hist;
   const {error}=await SB.from('pedidos').update(p).eq('id',id);if(error)throw error;
 }

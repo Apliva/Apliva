@@ -70,6 +70,16 @@ form h3{margin-bottom:14px}
 .upd{list-style:none;padding:0;margin:0}
 .upd li{border-top:1px solid var(--line);padding:12px 0}
 .upd li:first-child{border-top:0;padding-top:0}
+.upd .lk{display:inline-block;margin-top:4px;color:var(--pet);font-weight:700}
+.sum{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:20px}
+.sum>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column}
+.sum b{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:26px;color:var(--pet);line-height:1.2}
+.sum span{color:var(--mut);font-size:14px}
+.tasks{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.tgh{font-weight:800;margin:0 0 6px;color:var(--pet)}
+.ti{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
+.ti .tm{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+.ti.ok .tm{background:var(--pet);border-color:var(--pet)}.ti.ok span:last-child{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -173,34 +183,52 @@ $('#f').addEventListener('submit',async e=>{
   $('#f').reset();$('#f').hidden=true;d.hidden=false;scrollTo(0,0);
 });
 
-async function renderTrack(h){
+let trackTimer=null,trackKey='';
+async function renderTrack(h,quiet){
   const B=$('#acBody');
   const q=new URLSearchParams(h);const c=q.get('c'),t=q.get('t');
+  clearInterval(trackTimer);
   if(!c||!t){
     let last='';try{last=localStorage.getItem('apliva_ultimo')||''}catch{}
     B.innerHTML=`<h1>Acompanhe seu pedido</h1><p class="hint" style="font-size:17px;max-width:60ch">Abra o link de acompanhamento que você recebeu ao enviar o pedido, ou o que eu enviei pelo WhatsApp.</p>${last?'<p><a class="btn" id="lastL">Abrir meu último pedido</a></p>':''}`;
     if(last)$('#lastL').href=last;return;
   }
-  B.innerHTML='<p class="hint">Carregando seu pedido...</p>';
-  let r;try{r=await rpc('acompanhar',{c,t})}catch(x){console.warn(x);B.innerHTML='<div class="notice">Não consegui carregar agora. Tente de novo em instantes.</div>';return}
+  try{localStorage.setItem('apliva_ultimo',location.href)}catch{}
+  if(!quiet)B.innerHTML='<p class="hint">Carregando seu pedido...</p>';
+  let r;try{r=await rpc('acompanhar',{c,t})}catch(x){console.warn(x);if(!quiet)B.innerHTML='<div class="notice">Não consegui carregar agora. Tente de novo em instantes.</div>';return}
+  trackTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!$('#vAc').hidden)renderTrack(location.hash.slice(1),true)},60000);
   if(!r){B.innerHTML='<div class="notice">Não encontrei este pedido. Confira se o link está completo.</div>';return}
+  const key=JSON.stringify(r);if(quiet&&key===trackKey)return;trackKey=key;
   const si=Math.max(0,STATUS.findIndex(s=>s[0]===r.status));
-  const lost=r.status==='perdido';
-  const et=Math.min(ETAPAS.length,Math.max(0,+r.etapa||0));
-  const pct=r.status==='entregue'?100:r.status==='dev'?Math.round(et/ETAPAS.length*100):0;
+  const lost=r.status==='perdido',done=r.status==='entregue';
+  const et=Math.min(ETAPAS.length-1,Math.max(0,+r.etapa||0));
+  const tar=Array.isArray(r.tarefas)?r.tarefas:[];
+  const nOk=tar.filter(x=>x.ok).length;
+  const pct=done?100:r.status==='dev'?(tar.length?Math.round(nOk/tar.length*100):Math.round(et/ETAPAS.length*100)):0;
+  const fd=d=>{if(!d)return'';const [y,m,dd]=String(d).slice(0,10).split('-');return `${dd}/${m}/${y}`};
   B.innerHTML=`<p class="hint">Pedido <b id="tc"></b> · atualizado em <span id="td"></span></p><h1 id="te"></h1><p id="tt" class="hint" style="font-size:17px;margin-top:8px"></p>
   ${lost?'<div class="notice" style="margin-top:18px">Este pedido foi encerrado. Se quiser retomar, me chame no WhatsApp.</div>':''}
+  <div class="sum">
+   <div><b>${pct}%</b><span>concluído</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+   <div><b>${esc(done?'Entregue':(STATUS[si]||[])[1]||'')}</b><span>${r.status==='dev'?'Etapa: '+esc(ETAPAS[et]):'Situação atual'}</span></div>
+   ${r.entrega_prev?`<div><b>${fd(r.entrega_prev)}</b><span>${done?'Data prevista':'Previsão de entrega'}</span></div>`:''}
+   ${/^https:\/\//.test(r.previa||'')?`<div><a class="btn" id="pv" target="_blank" rel="noopener">Ver prévia do app</a><span style="margin-top:6px">Teste como está ficando</span></div>`:''}
+  </div>
   <div class="track"><div class="card"><h3 style="margin-bottom:16px">Andamento</h3><ul class="tl">${STATUS.map(([k,v],i)=>{
-    const cls=lost?'':i<si||r.status==='entregue'?'done':i===si?'now':'';
-    let extra='';
-    if(k==='dev'&&(r.status==='dev'||r.status==='entregue'))extra=`<div class="bar"><i style="width:${pct}%"></i></div><span class="hint">${r.status==='entregue'?'Todas as etapas concluídas':`Etapa atual: ${esc(ETAPAS[Math.min(et,ETAPAS.length-1)])} · ${pct}% concluído`}</span>`;
-    return `<li class="${cls}"><span class="mk">${cls==='done'?'✓':''}</span><div><b>${v}</b>${extra}</div></li>`}).join('')}</ul></div>
-  <div class="card"><h3 style="margin-bottom:12px">Atualizações</h3><ul class="upd" id="tu"></ul></div></div>`;
+    const cls=lost?'':i<si||done?'done':i===si?'now':'';
+    return `<li class="${cls}"><span class="mk">${cls==='done'?'✓':''}</span><div><b>${v}</b>${k==='dev'&&(r.status==='dev'||done)?`<span class="hint">${done?'Todas as etapas concluídas':'Etapa atual: '+esc(ETAPAS[et])}</span>`:''}</div></li>`}).join('')}</ul></div>
+  <div class="card"><h3 style="margin-bottom:12px">Atualizações</h3><ul class="upd" id="tu"></ul></div></div>
+  ${tar.length?`<div class="card" style="margin-top:20px"><h3 style="margin-bottom:4px">O que está sendo feito</h3><p class="hint" style="margin:0 0 12px">${nOk} de ${tar.length} tarefas concluídas</p><div class="tasks" id="tk"></div></div>`:''}`;
   $('#tc').textContent=r.codigo;$('#te').textContent=r.empresa||'Seu pedido';$('#tt').textContent=r.tipo||'';
   $('#td').textContent=new Date(r.atualizado).toLocaleDateString('pt-BR');
+  if($('#pv'))$('#pv').href=r.previa;
   const u=Array.isArray(r.upd)?r.upd:[];const ul=$('#tu');
   if(!u.length)ul.innerHTML='<li class="hint">Ainda não há atualizações.</li>';
-  else [...u].reverse().forEach(x=>{const li=document.createElement('li');const s=document.createElement('span');s.className='hint';s.textContent=new Date(x.t).toLocaleDateString('pt-BR');const p=document.createElement('div');p.textContent=x.x;li.append(s,p);ul.append(li)});
+  else [...u].reverse().forEach(x=>{const li=document.createElement('li');const s=document.createElement('span');s.className='hint';s.textContent=new Date(x.t).toLocaleDateString('pt-BR');const p=document.createElement('div');p.textContent=x.x;li.append(s,p);
+    if(/^https:\/\//.test(x.l||'')){const a=document.createElement('a');a.href=x.l;a.target='_blank';a.rel='noopener';a.textContent='Abrir link';a.className='lk';li.append(a)}ul.append(li)});
+  const tk=$('#tk');
+  if(tk)ETAPAS.forEach((n,i)=>{const its=tar.filter(x=>(+x.e||0)===i);if(!its.length)return;const g=document.createElement('div');g.className='tg';const h=document.createElement('p');h.className='tgh';h.textContent=`${i+1}. ${n}`;const okc=its.filter(x=>x.ok).length;const sm=document.createElement('span');sm.className='hint';sm.textContent=` ${okc}/${its.length}`;h.append(sm);g.append(h);
+    its.forEach(x=>{const d=document.createElement('div');d.className='ti'+(x.ok?' ok':'');const m=document.createElement('span');m.className='tm';m.textContent=x.ok?'✓':'';const tx=document.createElement('span');tx.textContent=x.x;d.append(m,tx);g.append(d)});tk.append(g)});
 }
 route();
 }
