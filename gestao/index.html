@@ -104,6 +104,37 @@ pre.copy{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 .tabs2{display:flex;gap:6px;margin:12px 0}
 @media(max-width:600px){.facts{grid-template-columns:1fr}.facts dt{margin-top:6px}}
 @media(max-width:700px){.top{flex-direction:column;align-items:stretch}#topBtns .btn,#topBtns button{flex:1 1 auto;padding:10px 12px;font-size:14px}}
+.tabbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabbar .wrap{width:100%;display:flex;gap:4px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}
+.tabbar a{border-radius:0!important;background:none!important;padding:12px 14px;color:var(--mut);font-weight:700;text-decoration:none;border-bottom:3px solid transparent;min-height:44px;display:inline-flex;align-items:center}
+.tabbar a[aria-current]{color:var(--pet);border-bottom-color:var(--pet)}
+.ptabs{display:flex;gap:6px;margin:18px 0 0;padding-bottom:4px}
+.ptabs button{flex:none;background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:8px 14px;min-height:40px;font-size:14px}
+.ptabs button[aria-selected=true]{background:var(--pet);border-color:var(--pet);color:#fff}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:200px;position:relative}
+.chart .col{display:flex;flex-direction:column;align-items:center;height:100%;gap:4px}
+.chart .bars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line)}
+.chart .bars i{display:block;width:min(14px,42%);border-radius:4px 4px 0 0;min-height:0}
+.chart i.in,.sw.in{background:var(--pet)}.chart i.out,.sw.out{background:#9fb6c3}
+.chart span{font-size:12px;color:var(--mut)}
+.chart-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}.sw.in{margin-left:0}
+.fcols{display:grid;gap:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);margin-top:16px;align-items:start}
+@media(max-width:900px){.fcols{grid-template-columns:1fr}}
+.lrow{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:none!important;color:var(--ink)!important;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px;text-align:start;font-weight:400}
+.lrow:hover{background:var(--bg)!important}
+.ld{font-size:13px;color:var(--mut)}.lt b{display:block;font-weight:700}.lt small{color:var(--mut);font-size:13px}
+.lv{font-weight:800;white-space:nowrap}.lv.entrada{color:var(--ok)}.lv.saida{color:var(--ink)}
+.nf{font-style:normal;color:#a3361b;font-weight:700}.nf.ok{color:var(--ok)}
+.rrow{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.rrow:first-child{border-top:0;padding-top:0}
+.rrow b{display:block}.rrow small{display:block;color:var(--mut);font-size:13px}
+.rb{display:flex;gap:6px;flex-wrap:wrap}.rb button,.rb .btn{padding:8px 12px;min-height:40px;font-size:14px}
+.kit.done b{color:var(--ok)}
+.prow{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:none!important;color:var(--ink)!important;padding:6px 0;min-height:40px;font-weight:600;text-align:start}
+.pbar{height:12px;background:var(--tint);border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--pet);border-radius:99px}.pbar i.neg{background:#c9785f}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600}.chk input{width:20px;min-height:20px}
+@media(max-width:600px){.lrow{grid-template-columns:minmax(0,1fr) auto}.ld{grid-column:1/-1}.prow{grid-template-columns:minmax(0,1fr) auto}.pbar{grid-column:1/-1;grid-row:2}}
 </style>
 <script src="supabase.js"></script>
 </head>
@@ -111,6 +142,7 @@ pre.copy{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 <header><div class="wrap top"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 104" height="32" width="91" aria-hidden="true" focusable="false"><g transform="translate(-37.06 -22.12) scale(1.2353)"><path d="M30 94 C30 64 40 40 60 26 C62 54 52 78 30 94 Z" fill="#123C52"/><path d="M90 94 C90 64 80 40 60 26 C58 54 68 78 90 94 Z" fill="#FF7A59"/></g><g transform="translate(98.12 84.00) scale(0.04178 -0.04178)" fill="#0E2633"><path transform="translate(0 0)" d="M559 93V102L548 92V736Q548 808 518.0 846.0Q488 884 432 884Q370 884 339.0 853.0Q308 822 308 782V701Q308 651 273.0 617.0Q238 583 182 583Q143 583 117.5 606.5Q92 630 92 678Q92 731 134.0 781.5Q176 832 258.5 865.0Q341 898 461 898Q625 898 706.5 829.5Q788 761 788 635V116Q788 81 800.0 65.5Q812 50 830 50Q848 50 862.0 61.0Q876 72 880 98Q880 101 881.5 102.5Q883 104 885 104Q887 104 888.5 102.5Q890 101 890 98Q890 79 872.5 52.0Q855 25 816.0 3.5Q777 -18 712 -18Q632 -18 595.5 13.0Q559 44 559 93ZM42 194Q42 303 132.0 369.5Q222 436 418 436Q479 436 518.5 423.5Q558 411 592 393L584 386Q550 402 515.0 411.0Q480 420 436 420Q361 420 320.5 370.0Q280 320 280 229Q280 141 319.0 95.5Q358 50 420 50Q462 50 502.5 69.5Q543 89 570 126L581 120Q537 53 460.5 17.5Q384 -18 296 -18Q183 -18 112.5 41.5Q42 101 42 194Z"/><path transform="translate(900 0)" d="M353 890V758V751V-413Q353 -426 358.5 -434.0Q364 -442 377 -444L440 -454Q446 -455 448.0 -457.0Q450 -459 450 -462Q450 -464 448.0 -466.0Q446 -468 442 -468H39Q36 -468 33.5 -466.0Q31 -464 31 -462Q31 -459 34.0 -456.5Q37 -454 44 -453L90 -444Q103 -442 108.5 -434.0Q114 -426 114 -414V791Q114 797 111.0 800.5Q108 804 101 804H36Q31 804 29.0 806.0Q27 808 27 811Q27 814 29.5 815.5Q32 817 35 818L322 898Q331 901 334.5 901.5Q338 902 342 902Q347 902 350.0 898.5Q353 895 353 890ZM336 720 325 732Q392 816 463.5 857.0Q535 898 627 898Q734 898 816.0 845.5Q898 793 945.0 696.0Q992 599 992 465Q992 315 937.5 206.0Q883 97 789.5 38.0Q696 -21 580 -21Q482 -21 420.5 15.0Q359 51 318 128L336 137Q364 77 409.5 45.5Q455 14 513 14Q581 14 634.0 53.5Q687 93 717.5 185.5Q748 278 748 437Q748 585 721.0 675.5Q694 766 647.5 808.0Q601 850 541 850Q493 850 440.0 819.0Q387 788 336 720Z"/><path transform="translate(1927 0)" d="M373 1473V55Q373 42 378.5 34.0Q384 26 397 24L452 14Q458 14 460.0 11.5Q462 9 462 6Q462 4 460.0 2.0Q458 0 454 0H51Q48 0 45.5 2.0Q43 4 43 6Q43 9 46.0 11.5Q49 14 56 15L110 24Q123 26 128.5 34.0Q134 42 134 54V1373Q134 1379 131.0 1382.5Q128 1386 121 1386H56Q51 1386 49.0 1388.0Q47 1390 47 1393Q47 1397 49.5 1398.5Q52 1400 55 1401L342 1481Q351 1483 354.5 1483.5Q358 1484 362 1484Q367 1484 370.0 1481.0Q373 1478 373 1473Z"/><path transform="translate(2408 0)" d="M367 884V55Q367 42 372.5 34.0Q378 26 391 24L446 14Q452 14 454.0 11.5Q456 9 456 6Q456 4 454.0 2.0Q452 0 448 0H45Q42 0 39.5 2.0Q37 4 37 6Q37 9 39.0 10.5Q41 12 47 13L104 24Q117 26 122.5 34.0Q128 42 128 54V785Q128 791 125.0 794.5Q122 798 115 798H50Q45 798 43.0 800.0Q41 802 41 805Q41 808 43.5 809.5Q46 811 49 812L336 892Q345 895 348.5 895.5Q352 896 356 896Q361 896 364.0 892.5Q367 889 367 884ZM243 1022Q180 1022 140.5 1064.0Q101 1106 101 1166Q101 1227 140.5 1269.0Q180 1311 243 1311Q306 1311 346.5 1269.0Q387 1227 387 1166Q387 1106 346.5 1064.0Q306 1022 243 1022Z"/><path transform="translate(2877 0)" d="M502 -2H404Q397 -2 391.5 1.5Q386 5 383 12L83 809Q77 827 67.5 839.0Q58 851 43 854L2 863Q-5 865 -7.5 866.5Q-10 868 -10 871Q-10 875 -8.0 876.5Q-6 878 -3 878H446Q455 878 455 871Q455 868 452.5 866.5Q450 865 444 863L395 854Q345 844 335.0 829.5Q325 815 335 786L564 165L519 74L760 759Q774 799 760.5 822.5Q747 846 702 854L649 863Q643 865 640.5 866.5Q638 868 638 871Q638 875 640.5 876.5Q643 878 647 878H903Q907 878 909.0 876.5Q911 875 911 871Q911 868 908.0 866.5Q905 865 898 863L865 856Q837 849 819.0 828.0Q801 807 786 763L521 11Q519 4 514.0 1.0Q509 -2 502 -2Z"/><path transform="translate(3749 0)" d="M559 93V102L548 92V736Q548 808 518.0 846.0Q488 884 432 884Q370 884 339.0 853.0Q308 822 308 782V701Q308 651 273.0 617.0Q238 583 182 583Q143 583 117.5 606.5Q92 630 92 678Q92 731 134.0 781.5Q176 832 258.5 865.0Q341 898 461 898Q625 898 706.5 829.5Q788 761 788 635V116Q788 81 800.0 65.5Q812 50 830 50Q848 50 862.0 61.0Q876 72 880 98Q880 101 881.5 102.5Q883 104 885 104Q887 104 888.5 102.5Q890 101 890 98Q890 79 872.5 52.0Q855 25 816.0 3.5Q777 -18 712 -18Q632 -18 595.5 13.0Q559 44 559 93ZM42 194Q42 303 132.0 369.5Q222 436 418 436Q479 436 518.5 423.5Q558 411 592 393L584 386Q550 402 515.0 411.0Q480 420 436 420Q361 420 320.5 370.0Q280 320 280 229Q280 141 319.0 95.5Q358 50 420 50Q462 50 502.5 69.5Q543 89 570 126L581 120Q537 53 460.5 17.5Q384 -18 296 -18Q183 -18 112.5 41.5Q42 101 42 194Z"/></g></svg>
 <span>Painel de pedidos</span></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap" id="topBtns" hidden><a class="btn ghost" href="../" target="_blank" rel="noopener">Ver página do cliente</a><button class="ghost" id="copyLink" type="button">Copiar link do cliente</button><button class="ghost" id="refBtn" type="button">Atualizar</button><button class="ghost" id="pwBtn" type="button">Minha conta</button><button class="ghost" id="outBtn" type="button">Sair</button><button id="addBtn" type="button">Registrar pedido</button></div></div></header>
+<nav class="tabbar" id="tabbar" hidden><div class="wrap"><a href="#pedidos" id="tP">Pedidos</a><a href="#financeiro" id="tF">Projetos e financeiro</a></div></nav>
 <main class="wrap" id="login" hidden><div class="card" style="max-width:420px;margin:8vh auto 0"><h1 style="font-size:32px">Entrar</h1><p class="hint">Área de gestão da Apliva.</p><form id="lf"><label for="lemail">E-mail</label><input id="lemail" type="email" autocomplete="username" required><label for="lpass" style="margin-top:12px">Senha</label><input id="lpass" type="password" autocomplete="current-password" required><p id="lerr" style="color:#a3361b;font-weight:700" hidden></p><button id="lbtn" type="submit" style="margin-top:16px;width:100%">Entrar</button></form></div></main>
 <main class="wrap" id="app" hidden>
 <div class="head"><h1>Seus pedidos</h1><p class="hint" id="today" style="margin:0"></p></div>
@@ -130,6 +162,7 @@ pre.copy{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 </main>
 <div class="shade" id="shade" hidden></div>
 <aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
+<main class="wrap" id="fin" hidden style="padding-top:28px"></main>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -199,7 +232,7 @@ $('#funnel').addEventListener('click',e=>{const b=e.target.closest('[data-f]');i
 ['#q','#ord'].forEach(s=>$(s).addEventListener('input',render));
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openDrawer(b.dataset.id)});
 $('#copyLink').onclick=()=>copy(CLIENT_URL+'#pedido','Link da página do cliente copiado');
-$('#addBtn').onclick=()=>openNew();$('#refBtn').onclick=()=>load();
+$('#addBtn').onclick=()=>openNew();$('#refBtn').onclick=()=>{load();if(!$('#fin').hidden)window.APL.fin?.load()};
 
 function closeDrawer(){$('#drawer').hidden=true;$('#shade').hidden=true}
 $('#shade').onclick=closeDrawer;
@@ -304,7 +337,7 @@ async function load(){
   const {data,error}=await SB.from('pedidos').select('*').order('criado',{ascending:false});
   if(error){console.warn(error);toast('Não consegui carregar os pedidos');loaded=true;render();return}
   rows=data.map(x=>({...x,desc:x.descr,criado:Date.parse(x.criado),proximo:x.proximo||'',valor:+x.valor||0}));
-  canPanel=true;loaded=true;render();
+  canPanel=true;loaded=true;render();if(!$('#fin').hidden)window.APL.fin?.render();
 }
 async function save(id,u){
   const p={status:u.status,etapa:u.etapa,valor:u.valor,proximo:u.proximo||null,notas:u.notas,upd:u.upd,atualizado:new Date().toISOString()};
@@ -316,7 +349,10 @@ async function insertManual(doc){
   if(data&&data.codigo)await SB.from('pedidos').update({fonte:doc.fonte||'Manual'}).eq('codigo',data.codigo);
 }
 async function del(id){const {error}=await SB.from('pedidos').delete().eq('id',id);if(error)throw error}
-function showLogin(on){$('#login').hidden=!on;$('#app').hidden=on;$('#topBtns').hidden=on}
+function route(){const f=location.hash==='#financeiro';$('#app').hidden=f;$('#fin').hidden=!f;$('#tP').toggleAttribute('aria-current',!f);$('#tF').toggleAttribute('aria-current',f);if(f&&window.APL.fin){if(!window.APL.finLoaded){window.APL.finLoaded=true;window.APL.fin.load()}window.APL.fin.render()}}
+addEventListener('hashchange',()=>{if(!$('#login').hidden)return;route()});
+function showLogin(on){$('#login').hidden=!on;$('#tabbar').hidden=on;$('#topBtns').hidden=on;if(on){$('#app').hidden=true;$('#fin').hidden=true;window.APL.finLoaded=false;window.APL.fin?.reset()}else route()}
+window.APL={SB,get rows(){return rows},toast,esc,show,closeDrawer,brl,SL};
 $('#lf').addEventListener('submit',async e=>{
   e.preventDefault();const b=$('#lbtn'),er=$('#lerr');er.hidden=true;b.disabled=true;b.textContent='Entrando...';
   const {error}=await SB.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
@@ -354,5 +390,6 @@ $('#pwBtn').onclick=async()=>{
 }
 
 </script>
+<script src="fin.js"></script>
 </body>
 </html>
