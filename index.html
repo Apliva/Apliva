@@ -138,7 +138,17 @@ header.sh{box-shadow:0 6px 24px rgba(14,38,51,.08)}
 .sec .sub{color:var(--mut);font-size:18px;max-width:56ch;margin:14px 0 0}
 .sec.dark .sub{color:#b5c6d1}
 .ex{display:grid;gap:clamp(28px,5vw,72px);grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:center;margin-top:clamp(40px,6vw,80px)}
-.ex .phone{position:relative;margin-inline:auto;width:min(260px,70vw)}
+.exph{position:relative;width:100%;max-width:470px;margin-inline:auto;padding-bottom:44px}
+.exfoto{display:block;width:76%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:28px;box-shadow:0 30px 60px -28px rgba(14,38,51,.45)}
+.ex .exph .phone{position:absolute;right:0;bottom:0;width:min(230px,47%);margin:0}
+.ex.rev .exfoto{margin-left:auto}.ex.rev .exph .phone{right:auto;left:0}
+.px{will-change:transform}
+.band{position:relative;margin-top:clamp(40px,6vw,72px);border-radius:28px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;background:#0E2633 url(img/loja.webp) center 30%/cover}
+.band::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(14,38,51,.92) 0%,rgba(14,38,51,.7) 45%,rgba(14,38,51,.1) 100%)}
+.band div{position:relative;padding:clamp(24px,5vw,56px);max-width:560px;color:#dfe8ee}
+.band h3{color:#fff;font-size:clamp(26px,3.6vw,38px);margin-bottom:12px}
+.band p{margin:0 0 22px;font-size:17px;color:#c9d7e0}
+.band .btn,.band button{background:#fff;color:var(--pet)}.band button:hover{background:var(--tint)}
 .ex.rev .exph{order:2}
 @media (max-width:760px){.ex.rev .exph{order:0}}
 .ex .num{font-family:Fraunces,Georgia,serif;font-size:15px;color:var(--coral);font-weight:600;letter-spacing:.04em}
@@ -172,7 +182,7 @@ header.sh{box-shadow:0 6px 24px rgba(14,38,51,.08)}
 #acBody.anim>*{animation:up .7s cubic-bezier(.2,.7,.2,1) both}#acBody.anim>*:nth-child(2){animation-delay:.06s}#acBody.anim>*:nth-child(n+3){animation-delay:.14s}#acBody.anim .sum>div,#acBody.anim .track>.card{animation:up .7s cubic-bezier(.2,.7,.2,1) both}#acBody.anim .sum>div:nth-child(2),#acBody.anim .track>.card:nth-child(2){animation-delay:.12s}#acBody.anim .sum>div:nth-child(3){animation-delay:.2s}#acBody.anim .sum>div:nth-child(4){animation-delay:.28s}
 @keyframes up{from{opacity:0;transform:translateY(22px)}}
 #acBody .card,.sum>div{transition:box-shadow .3s,transform .3s}#acBody .card:hover{box-shadow:0 12px 30px -12px rgba(14,38,51,.18)}
-@media (max-width:560px){.brand span{display:none}#nPed{display:none}nav{flex-wrap:nowrap;align-items:center}nav a{padding:10px 8px;font-size:15px}.hcta{padding:9px 12px;font-size:15px}.top{flex-wrap:nowrap}.stage .p1{left:-6%}.stage .p3{left:58%}}
+@media (max-width:560px){.ex .exph .phone{width:230px;zoom:.72}.exph{padding-bottom:70px}.stage .phone{zoom:.85}.brand span{display:none}#nPed{display:none}nav{flex-wrap:nowrap;align-items:center}nav a{padding:10px 8px;font-size:15px}.hcta{padding:9px 12px;font-size:15px}.top{flex-wrap:nowrap}.stage .p1{left:-6%}.stage .p3{left:58%}}
 .prow2 .st{justify-self:end;padding:3px 10px;border-radius:99px;background:#eef1f3;color:var(--mut)}.prow2 .st.ok{background:#e2f1ea;color:var(--ok)}.prow2 .st.late{background:#fbe9e4;color:#a3361b}
 @media (prefers-reduced-motion:reduce){#acBody.anim *{animation:none!important}.rv{opacity:1;transform:none!important;transition:none}.stage .phone{animation:none}}
 .no-js .rv{opacity:1;transform:none}
@@ -209,21 +219,21 @@ header.sh{box-shadow:0 6px 24px rgba(14,38,51,.08)}
 <p class="sub rv d2">Alguns modelos que já deixei prontos para mostrar. O seu é feito do zero, com o seu nome, suas cores e só o que faz sentido para o seu negócio.</p>
 
 <div class="ex">
-<div class="exph rv"><div class="phone" data-scr="food" aria-hidden="true"></div></div>
+<div class="exph rv"><img class="exfoto" src="img/restaurante.webp" alt="Prato servido em restaurante" width="720" height="900" loading="lazy"><div class="phone px" data-scr="food" aria-hidden="true"></div></div>
 <div><span class="num rv">01 · Restaurantes e lanchonetes</span><h3 class="rv d1">Cardápio digital e pedidos</h3>
 <p class="rv d2">O cliente escolhe pelo celular, paga e acompanha o preparo. A cozinha recebe o pedido na hora, sem anotação errada.</p>
 <ul><li class="rv d2">Cardápio com fotos e preços que você mesmo altera</li><li class="rv d3">Pedido na mesa, para retirar ou entrega</li><li class="rv d4">Programa de pontos para o cliente voltar</li></ul></div>
 </div>
 
 <div class="ex rev">
-<div class="exph rv"><div class="phone" data-scr="agenda" aria-hidden="true"></div></div>
+<div class="exph rv"><img class="exfoto" src="img/salao.webp" alt="Cabeleireira atendendo uma cliente no salão" width="720" height="900" loading="lazy"><div class="phone px" data-scr="agenda" aria-hidden="true"></div></div>
 <div><span class="num rv">02 · Salões, clínicas e estúdios</span><h3 class="rv d1">Agenda online e fidelidade</h3>
 <p class="rv d2">Seu cliente marca o horário sozinho, a qualquer hora, e recebe lembrete. Você vê a agenda da equipe inteira num só lugar.</p>
 <ul><li class="rv d2">Horários livres de cada profissional</li><li class="rv d3">Remarcar e cancelar sem ligar</li><li class="rv d4">Aviso de cliente que sumiu, com oferta para voltar</li></ul></div>
 </div>
 
 <div class="ex">
-<div class="exph rv"><div class="phone" data-scr="campo" aria-hidden="true"></div></div>
+<div class="exph rv"><img class="exfoto" src="img/campo.webp" alt="Eletricista fazendo manutenção em um quadro de energia" width="720" height="900" loading="lazy"><div class="phone px" data-scr="campo" aria-hidden="true"></div></div>
 <div><span class="num rv">03 · Manutenção e serviços em campo</span><h3 class="rv d1">Ordens de serviço no celular</h3>
 <p class="rv d2">O técnico recebe a ordem, vê o endereço, tira foto do serviço e o cliente assina na tela. Você acompanha tudo do escritório.</p>
 <ul><li class="rv d2">Ordens do dia por técnico, com rota</li><li class="rv d3">Fotos de antes e depois anexadas</li><li class="rv d4">Cliente acompanha o status do atendimento</li></ul></div>
@@ -256,6 +266,7 @@ header.sh{box-shadow:0 6px 24px rgba(14,38,51,.08)}
 <div class="rv d2"><b>Proposta</b><span>Prazo e valor por escrito, de acordo com o que o app precisa.</span></div>
 <div class="rv d3"><b>Produção</b><span>Você acompanha cada etapa e testa a prévia por um link.</span></div>
 </div>
+<div class="band rv" role="img" aria-label="Atendente de loja usando um tablet no balcão"><div><h3>Menos papel, menos WhatsApp perdido, mais tempo para atender</h3><p>Pedidos, agenda e clientes organizados num app que é da sua empresa.</p><button class="big" type="button" data-go="formSec">Quero o meu</button></div></div>
 </div>
 </section>
 
@@ -346,7 +357,9 @@ reveal(document);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
   if(!$('#vPed').hidden){$('#'+b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'});return}
   location.hash='pedido';setTimeout(()=>$('#'+b.dataset.go).scrollIntoView({behavior:'smooth'}),60)});
-const hdr=document.querySelector('header');addEventListener('scroll',()=>hdr.classList.toggle('sh',scrollY>8),{passive:true});
+const hdr=document.querySelector('header'),pxs=[...document.querySelectorAll('.px')],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let tick=0;
+function onScroll(){hdr.classList.toggle('sh',scrollY>8);if(calm||tick||innerWidth<760)return;tick=requestAnimationFrame(()=>{tick=0;const vh=innerHeight;pxs.forEach(el=>{const r=el.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;el.style.transform=`translateY(${((r.top+r.height/2-vh/2)*-.12).toFixed(1)}px)`})})}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copiado')}catch{toast('Selecione o texto e copie')}}
 
